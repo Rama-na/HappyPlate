@@ -13,6 +13,8 @@ export interface Reservation {
   fullName: string;
   whatsapp: string;
   allergies: string;
+  /** which kind of evening */
+  kind: 'Community dining' | 'Private dinner';
   dinner: string;
   seats: string;
   waitlist: 'Yes' | 'No';

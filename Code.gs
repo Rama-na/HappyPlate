@@ -33,6 +33,7 @@ const COLUMNS = [
   ['Source',                  'source'],
   ['Evening',                 'dinner'],
   ['Seats',                   'seats'],
+  ['Dining type',             'kind'],
 ];
 
 // ── 3. Handlers ─────────────────────────────────────────────────────

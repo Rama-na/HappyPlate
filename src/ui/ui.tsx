@@ -13,7 +13,7 @@ export function Page({ at, narrow, children }: { at?: string; narrow?: boolean; 
   return (
     <div className="site">
       <header className="top">
-        <a className="top__logo" href="#/" aria-label="Happy Plate, home"><img src={logo} alt="" width={48} height={48} /></a>
+        <a className="top__logo" href="#/" aria-label="Happy Plate, home"><img src={logo} alt="" width={52} height={52} /></a>
         <nav aria-label="Main">
           {NAV.map((n) => (
             <a key={n.path} href={`#${n.path}`} aria-current={at === n.path ? 'page' : undefined}>{n.name}</a>

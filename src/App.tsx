@@ -6,7 +6,7 @@ import { MealPlan } from './pages/MealPlan';
 import { Checkout } from './pages/Checkout';
 import { Confirmed } from './pages/Confirmed';
 import { MyPlan } from './pages/MyPlan';
-import { Reservation } from './pages/Reservation';
+import { Community, Private, Reservation } from './pages/Reservation';
 import { Policies } from './pages/Policies';
 
 function page(route: string) {
@@ -16,7 +16,10 @@ function page(route: string) {
     case 'meal-plan':
     case 'menu': // addresses shared with the client in the first preview
     case 'protein': return <MealPlan />;
-    case 'reservation': return <Reservation />;
+    case 'reservation':
+      if (sub === 'community') return <Community />;
+      if (sub === 'private') return <Private />;
+      return <Reservation />;
     case 'checkout': return <Checkout key={sub} isRenewal={sub === 'renew'} />;
     case 'confirmed': return <Confirmed />;
     case 'my-plan':

@@ -11,8 +11,9 @@ export function About() {
         <h1>We make six bowls, and we make them well.</h1>
         <img className="about__photo" src={closeUp} alt="Close-up of spiced grilled protein with egg, sweetcorn, edamame and tomato" width={1340} height={890} />
         <p className="about__lead">
-          Happy Plate is a small Chennai kitchen that cooks one kind of food: bowls with enough
-          protein to keep you full, and enough flavour that you look forward to them.
+          Happy Plate is a small Chennai kitchen with one long table. By day we deliver bowls with
+          enough protein to keep you full. Some evenings we lay the table, for a shared dinner or
+          a private one.
         </p>
         <dl className="about__points">
           <div>
@@ -30,7 +31,7 @@ export function About() {
         </dl>
         <div className="about__next">
           <a className="btn" href="#/meal-plan">See the six bowls</a>
-          <a className="btn btn--line" href="#/reservation">Reserve a seat for dinner</a>
+          <a className="btn btn--line" href="#/reservation">Dinner at our table</a>
         </div>
       </div>
     </Page>

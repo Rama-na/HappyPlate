@@ -1,12 +1,12 @@
 {
   "name": "Happy Plate",
   "short_name": "Happy Plate",
-  "description": "Fresh, high-protein lunch bowls delivered in Chennai.",
+  "description": "Fresh, high-protein bowls delivered in Chennai, and dinners at our own table.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#F6F7F3",
-  "theme_color": "#1F4D38",
+  "background_color": "#FAF7F0",
+  "theme_color": "#2B211C",
   "icons": [
     {
       "src": "icon-192.png",

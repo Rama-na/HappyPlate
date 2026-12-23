@@ -11,10 +11,11 @@ confirmation and says nothing was sent.
    Copy the `/exec` address.
 5. Paste it into `ENDPOINT` in **`src/lib/reservation.ts`**, commit and push.
 
-The form sends name, mobile, evening, seats, waitlist and an optional note. The
+Both forms (community dining and private dinner) send name, mobile, evening,
+seats, dining type, waitlist and an optional note. The
 older columns in `Code.gs` stay in place, blank, so an existing sheet does not
-shift. If your sheet already has a header row, add **Evening** and **Seats** to
-the end of it by hand.
+shift. If your sheet already has a header row, add **Evening**, **Seats** and
+**Dining type** to the end of it by hand.
 
 Seats left are not counted automatically yet. Update `seatsLeft` in
 `src/data/evenings.ts` as reservations come in.

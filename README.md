@@ -1,6 +1,6 @@
 # Happy Plate
 
-One good bowl a day: fresh, high-protein lunches delivered in Chennai.
+Fresh, high-protein bowls delivered in Chennai, and dinners at our own table.
 
 **Live:** https://rama-na.github.io/HappyPlate/
 
@@ -26,7 +26,9 @@ Three links, the same on every page: **About, Meal plan, Reservation**.
 | `#/` | Landing |
 | `#/about` | What we make and why |
 | `#/meal-plan` | The six bowls, protein, and how many |
-| `#/reservation` | Reserve a seat for dinner |
+| `#/reservation` | Choose community dining or a private dinner |
+| `#/reservation/community` | Reserve seats on a shared evening |
+| `#/reservation/private` | Ask for a date for your own group |
 | `#/checkout`, `#/checkout/renew` | Date, address, pay |
 | `#/confirmed` | Receipt and the WhatsApp message |
 | `#/my-plan` | Skip, pause, renew. Any 10-digit mobile number, code `1234` |
@@ -34,7 +36,10 @@ Three links, the same on every page: **About, Meal plan, Reservation**.
 
 ## Design rules
 
-- One typeface (Figtree), one green, pale paper. Food is the only other colour.
+- Espresso and cream, gold for the logo and the main action, wine as a rare
+  accent. Cormorant Garamond for headlines, Inter for everything else.
+- The logo stays gold and always sits on a dark ground.
+- The landing photo is our own dining room.
 - Every bowl is photographed from above and shown as a full circle, like the
   plate in the logo.
 - One main action per screen.
@@ -44,7 +49,7 @@ Three links, the same on every page: **About, Meal plan, Reservation**.
 | Where | What |
 |---|---|
 | `src/data/bowls.ts` | bowls, photos, prices, protein and calories |
-| `src/data/evenings.ts` | dinner dates, price, seats left |
+| `src/data/evenings.ts` | community dates, price, seats left; private group size |
 | `src/data/site.ts` | Instagram and WhatsApp |
 | `src/pages/About.tsx` | check every claim about how the food is made |
 | `src/pages/Policies.tsx` | draft wording and every `[bracket]` |
