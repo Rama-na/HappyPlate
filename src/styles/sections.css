@@ -58,7 +58,7 @@
 .nav__link{
   background:none; border:0; padding:0; cursor:pointer;
   color:inherit; font-family:var(--sans);
-  font-size:.68rem; letter-spacing:.22em; text-transform:uppercase;
+  font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; text-decoration:none;
 }
 .nav__cta{ display:none; }
 .nav .btn{ min-height:2.75rem; padding:.65rem 1.4rem; }
@@ -86,7 +86,7 @@
 .navMenu__item{
   background:none; border:0; padding:.35rem 0; cursor:pointer; text-align:left;
   font-family:var(--serif); font-size:clamp(2.4rem,11vw,3.6rem);
-  color:var(--cream); line-height:1.12;
+  color:var(--cream); line-height:1.12; text-decoration:none;
 }
 .navMenu__foot{ display:grid; gap:1rem; padding-bottom:1rem; }
 

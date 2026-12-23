@@ -24,7 +24,7 @@ export const dinners: Dinner[] = [
   {
     id: 'first-table',
     day: 'Friday',
-    date: '18 September',
+    date: '15 January',
     title: 'The First Table',
     location: 'Chennai',
     time: '8:00 PM',
@@ -36,7 +36,7 @@ export const dinners: Dinner[] = [
   {
     id: 'long-weekend',
     day: 'Saturday',
-    date: '4 October',
+    date: '30 January',
     title: 'The Long Weekend',
     location: 'Chennai',
     time: '7:30 PM',
@@ -46,10 +46,10 @@ export const dinners: Dinner[] = [
     open: true,
   },
   {
-    id: 'last-of-the-year',
+    id: 'rose-room',
     day: 'Saturday',
-    date: '15 November',
-    title: 'Last of the Year',
+    date: '13 February',
+    title: 'The Rose Room',
     location: 'Chennai',
     time: '8:00 PM',
     seats: 'Full',

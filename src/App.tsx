@@ -1,68 +1,41 @@
-import { useEffect, useState } from 'react';
-import { initSmoothScroll, scrollToId } from './animations/lenis';
-import { ScrollTrigger, refreshOnLoad } from './animations/gsap';
+import { Suspense, lazy, useEffect, useRef } from 'react';
+import { useRoute } from './shop/router';
+import { Landing } from './pages/Landing';
+import { Menu } from './pages/Menu';
+import { Protein } from './pages/Protein';
+import { Checkout } from './pages/Checkout';
+import { Confirmed } from './pages/Confirmed';
+import { MyPlan } from './pages/MyPlan';
+import { Policies } from './pages/Policies';
 
-import { IntroLoader } from './components/IntroLoader';
-import { TravelingPlate } from './components/TravelingPlate';
-import { Navigation } from './components/Navigation';
-import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { TheTable } from './components/TheTable';
-import { Principles } from './components/Principles';
-import { EveningTimeline } from './components/EveningTimeline';
-import { Food } from './components/Food';
-import { Atmosphere } from './components/Atmosphere';
-import { People } from './components/People';
-import { Dinners } from './components/Dinners';
-import { FinalCTA } from './components/FinalCTA';
-import { Reservation } from './components/Reservation';
-import { Footer } from './components/Footer';
+// The supper club story carries GSAP and Lenis, so it only loads when opened.
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+
+function page(route: string) {
+  const [, name, sub = ''] = route.split('/');
+  switch (name) {
+    case 'menu': return <Menu />;
+    case 'protein': return <Protein />;
+    case 'checkout': return <Checkout key={sub} mode={sub === 'plan' || sub === 'renew' ? sub : 'food'} />;
+    case 'confirmed': return <Confirmed />;
+    case 'plan': return <MyPlan />;
+    case 'policies': return <Policies id={sub} />;
+    case 'about': return <Suspense fallback={<div className="loading" />}><AboutPage /></Suspense>;
+    default: return <Landing />;
+  }
+}
 
 export default function App() {
-  const [ready, setReady] = useState(false);
+  const route = useRoute();
+  const first = useRef(true);
 
   useEffect(() => {
-    const stopScroll = initSmoothScroll();
-    const stopRefresh = refreshOnLoad();
-    return () => { stopScroll(); stopRefresh(); };
-  }, []);
+    if (first.current) { first.current = false; return; }
+    window.scrollTo(0, 0);
+    // tell screen readers the page changed
+    const main = document.getElementById('main');
+    if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); }
+  }, [route]);
 
-  // the intro overlay changes layout height; measure again once it's gone
-  useEffect(() => {
-    if (ready) ScrollTrigger.refresh();
-  }, [ready]);
-
-  return (
-    <>
-      <IntroLoader onDone={() => setReady(true)} />
-      <TravelingPlate />
-      <div className="grain" aria-hidden="true" />
-
-      <a
-        className="skip-link"
-        href="#reserve"
-        onClick={(e) => { e.preventDefault(); scrollToId('reserve'); }}
-      >
-        Skip to reservation
-      </a>
-
-      <Navigation />
-
-      <main id="main">
-        <Hero ready={ready} />
-        <About />
-        <TheTable />
-        <Principles />
-        <EveningTimeline />
-        <Food />
-        <Atmosphere />
-        <People />
-        <Dinners />
-        <FinalCTA />
-        <Reservation />
-      </main>
-
-      <Footer />
-    </>
-  );
+  return page(route);
 }

@@ -43,8 +43,8 @@ export function Navigation() {
       <header className={`nav${stuck ? ' is-stuck' : ''}`}>
         <a
           className="nav__brand"
-          href="#top"
-          onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          href="#/"
+          aria-label="Happy Plate home"
         >
           <img src={asset('logo.png')} alt="" width={32} height={32} />
           <span className="nav__brandText">Happy Plate</span>
@@ -56,6 +56,7 @@ export function Navigation() {
               {l.label}
             </button>
           ))}
+          <a className="nav__link link" href="#/menu">Order food</a>
         </nav>
 
         <div className="nav__cta">
@@ -91,6 +92,8 @@ export function Navigation() {
                 {l.label}
               </button>
             ))}
+            <a className="navMenu__item" href="#/menu">Order food</a>
+            <a className="navMenu__item" href="#/protein">Protein meals</a>
           </nav>
 
           <div className="navMenu__foot">

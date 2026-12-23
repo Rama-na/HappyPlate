@@ -17,6 +17,9 @@ export function Footer() {
               Instagram
             </a>
           )}
+          <a className="link" href="#/menu">Order food</a>
+          <a className="link" href="#/protein">Protein meals</a>
+          <a className="link" href="#/policies/refunds">Policies</a>
           <button type="button" className="link" onClick={() => scrollToId('reserve')}>
             Join the Table
           </button>

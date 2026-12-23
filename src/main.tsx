@@ -4,8 +4,7 @@ import App from './App';
 
 import './assets/fonts.css';
 import './styles/global.css';
-import './styles/sections.css';
-import './styles/reservation.css';
+import './styles/shop.css';
 
 const el = document.getElementById('root');
 if (!el) throw new Error('#root not found');
