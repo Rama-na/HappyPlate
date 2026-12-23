@@ -1,66 +1,49 @@
-import { longDay } from '../shop/dates';
-import { useTitle } from '../shop/router';
-import { rupees, useShop, type Order } from '../shop/store';
-import { ShopFooter, ShopHeader } from '../shop/ui';
-
-const message = (o: Order): string[] => [
-  `Hi ${o.name.split(/\s+/)[0]}, your Happy Plate ${o.kind === 'plan' ? 'plan' : 'order'} ${o.id} is confirmed.`,
-  o.lines.map((l) => (o.kind === 'plan' ? l.name : `${l.qty} × ${l.name}`)).join('\n'),
-  `${o.renewal ? 'New lunches from' : o.kind === 'plan' ? 'First lunch' : 'Arriving'}: ${longDay(o.date)}, ${o.slot}`,
-  `Paid: ${rupees(o.total)}`,
-];
+import { DELIVERY_TIME } from '../data/bowls';
+import { longDay } from '../lib/dates';
+import { bowlOn } from '../lib/plan';
+import { useTitle } from '../lib/router';
+import { rupees, useStore } from '../lib/store';
+import { Page, Tick } from '../ui/ui';
 
 export function Confirmed() {
-  useTitle('Order confirmed | Happy Plate');
-  const { order: o } = useShop();
+  useTitle('Confirmed | Happy Plate');
+  const { order: o } = useStore();
 
   if (!o) {
     return (
-      <div className="shop">
-        <ShopHeader title="Your order" />
-        <main id="main" className="page page--narrow empty">
-          <h1 className="page__h">No recent order on this phone</h1>
-          <a className="cta" href="#/menu">See the menu</a>
-        </main>
-      </div>
+      <Page narrow>
+        <h1>No recent order on this phone</h1>
+        <p className="lead"><a className="btn" href="#/meal-plan">See the six bowls</a></p>
+      </Page>
     );
   }
 
-  const isPlan = o.kind === 'plan';
+  const isPlan = o.bowls > 1;
+  const first = bowlOn(o.date).name.toLowerCase();
+  const when = `${longDay(o.date)}, ${DELIVERY_TIME}`;
   return (
-    <div className="shop">
-      <ShopHeader title={`Order ${o.id}`} />
-      <main id="main" className="page page--narrow">
-        <svg className="tick" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-          <circle cx="32" cy="32" r="29" /><path d="M20 33l8.500 8.500L45 24" />
-        </svg>
-        <h1 className="page__h">{o.renewal ? 'Your plan is renewed.' : isPlan ? 'Your plan is set.' : 'Your order is in.'}</h1>
-        <p className="page__p">
-          {o.renewal ? 'The new lunches start' : isPlan ? 'First lunch arrives' : 'It arrives'} <strong>{longDay(o.date)}</strong>, {o.slot}.
-        </p>
+    <Page narrow>
+      <Tick />
+      <h1>{o.renewal ? 'Your plan is renewed.' : isPlan ? 'Your plan is set.' : 'Your bowl is booked.'}</h1>
+      <p className="lead">
+        {o.renewal ? 'The new bowls start with the ' : isPlan ? 'It starts with the ' : 'The '}
+        {first}{!o.renewal && !isPlan && ' arrives'} on <b>{when}</b>.
+      </p>
+      <dl className="receipt">
+        <div><dt>Order</dt><dd>{o.id}</dd></div>
+        <div><dt>{o.what}, delivered</dt><dd>{rupees(o.total)}</dd></div>
+        <div><dt>Paid with</dt><dd>{o.paidWith}</dd></div>
+        <div><dt>Going to</dt><dd>{o.address}</dd></div>
+      </dl>
 
-        <section className="panel" aria-label="Receipt">
-          <dl className="sum">
-            {o.lines.map((l) => (
-              <div key={l.name}><dt>{isPlan ? l.name : `${l.qty} × ${l.name}`}</dt><dd>{rupees(l.amount)}</dd></div>
-            ))}
-            <div><dt>Delivery</dt><dd>{o.delivery ? rupees(o.delivery) : 'Free'}</dd></div>
-            <div className="sum__total"><dt>Paid with {o.paidWith === 'Card' ? 'card' : o.paidWith}</dt><dd>{rupees(o.total)}</dd></div>
-          </dl>
-          <p className="fine">Going to {o.address}</p>
-        </section>
-
-        <section className="wa" aria-labelledby="wa-h">
-          <h2 id="wa-h">The WhatsApp message to +91 {o.phone}</h2>
-          <div className="wa__bubble">{message(o).map((t) => <p key={t}>{t}</p>)}</div>
-          <p className="notice">Preview only. This order was not sent to a kitchen, and no message goes out yet.</p>
-        </section>
-
-        {isPlan
-          ? <a className="cta cta--full" href="#/plan">Manage my plan</a>
-          : <a className="cta cta--full" href="#/menu">Order something else</a>}
-      </main>
-      <ShopFooter />
-    </div>
+      <h2>On WhatsApp, to +91 {o.phone}</h2>
+      <div className="chat">
+        <p>Hi {o.name.split(/\s+/)[0]}, order {o.id} is confirmed: {o.what}.</p>
+        <p>{isPlan ? 'Starting' : 'Arriving'} {when}.</p>
+        {isPlan && <p>To skip a day, pause or renew, open My plan on our site.</p>}
+      </div>
+      <p className="notice">Preview only. This order was not sent to a kitchen, and no message goes out yet.</p>
+      <a className="btn btn--full" href={isPlan ? '#/my-plan' : '#/meal-plan'}>{isPlan ? 'Open my plan' : 'Get a week of bowls'}</a>
+    </Page>
   );
 }

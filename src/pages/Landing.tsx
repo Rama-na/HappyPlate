@@ -1,28 +1,26 @@
-import tall from '../assets/food/landing-tall.webp';
-import wide from '../assets/food/landing-wide.webp';
-import { asset } from '../lib/asset';
-import { useTitle } from '../shop/router';
-import { SocialLinks } from '../shop/ui';
+import tall from '../assets/landing-tall.webp';
+import wide from '../assets/landing-wide.webp';
+import logo from '../assets/logo.webp';
+import { LEAST_PROTEIN, LOWEST_PRICE } from '../data/bowls';
+import { useTitle } from '../lib/router';
+import { rupees } from '../lib/store';
 
 export function Landing() {
-  useTitle('Happy Plate: order food or a protein meal plan');
+  useTitle('Happy Plate: one good bowl a day');
   return (
     <main className="land" id="main">
       <picture>
         <source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" srcSet={wide} />
-        <img className="land__photo" src={tall} alt="A brass thali with rice, flatbread and seven small bowls, seen from above" fetchPriority="high" />
+        <img className="land__photo" src={tall} alt="A bowl of spiced grilled protein, boiled egg, sweetcorn, tomato, cucumber and red cabbage, seen from above" fetchPriority="high" />
       </picture>
-      <img className="land__logo" src={asset('logo.png')} alt="Happy Plate" width={88} height={88} />
+      <img className="land__logo" src={logo} alt="Happy Plate" width={72} height={72} />
       <div className="land__body">
-        <h1>One meal, or a&nbsp;week of them.</h1>
-        <p>Home-style food and high-protein lunches, delivered in Chennai.</p>
-        <div className="land__actions">
-          <a className="land__btn" href="#/menu">Order</a>
-          <a className="land__btn land__btn--gold" href="#/protein">Protein meals</a>
-        </div>
-        <nav className="land__links" aria-label="More">
-          <a href="#/about">About</a>
-          <SocialLinks />
+        <h1>One good bowl a&nbsp;day.</h1>
+        <p>Fresh, high-protein lunches delivered in Chennai. Six bowls, each with at least {LEAST_PROTEIN} g of protein.</p>
+        <nav aria-label="Main">
+          <a href="#/about"><b>About</b><span>How we cook</span></a>
+          <a className="is-main" href="#/meal-plan"><b>Meal plan</b><span>From {rupees(LOWEST_PRICE)} a bowl</span></a>
+          <a href="#/reservation"><b>Reservation</b><span>Dinner at our table</span></a>
         </nav>
       </div>
     </main>

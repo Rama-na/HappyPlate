@@ -1,10 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-
-import './assets/fonts.css';
-import './styles/global.css';
-import './styles/shop.css';
+import './styles.css';
 
 const el = document.getElementById('root');
 if (!el) throw new Error('#root not found');

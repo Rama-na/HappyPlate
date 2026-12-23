@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { WEEK, dietName, planById, planPrice } from '../data/protein';
-import { addDays, dayMonth, firstOpenDay, isSunday, longDay, toDate, today, weekday } from '../shop/dates';
-import { deliveries, mealsLeft, pause, resume, skip, unskip, type ActivePlan } from '../shop/plan';
-import { go, useTitle } from '../shop/router';
-import { rupees, set, useShop } from '../shop/store';
-import { ShopFooter, ShopHeader } from '../shop/ui';
+import { facts, proteinById } from '../data/bowls';
+import { addDays, dayMonth, firstOpenDay, isSunday, longDay, today, weekday } from '../lib/dates';
+import { bowlOn, bowlsLeft, deliveries, pause, resume, skip, unskip, type ActivePlan } from '../lib/plan';
+import { useTitle } from '../lib/router';
+import { cleanPhone, isPhone, plural, set, useStore } from '../lib/store';
+import { Field, Page, Round } from '../ui/ui';
 
 const PREVIEW_CODE = '1234';
 const SIGNED_IN = 'hp-preview-signed-in';
@@ -16,14 +16,14 @@ function samplePlan(phone: string): ActivePlan {
   let start = addDays(today(), -5);
   if (isSunday(start)) start = addDays(start, 1);
   return {
-    planId: 'monthly', diet: 'nonveg', meals: 24, start, name: 'Priya', phone,
+    lengthId: 'month', protein: 'chicken', bowls: 24, start, name: 'Priya', phone,
     address: '12 Sample Street, T. Nagar, Chennai 600017', skipped: [], pauses: [], pausedFrom: null,
   };
 }
 
 export function MyPlan() {
   useTitle('My plan | Happy Plate');
-  const { plan } = useShop();
+  const { plan } = useStore();
   const [open, setOpen] = useState(signedIn);
 
   const enter = (phone: string) => {
@@ -33,13 +33,9 @@ export function MyPlan() {
   };
 
   return (
-    <div className="shop">
-      <ShopHeader title="My plan" />
-      <main id="main" className="page page--narrow">
-        {open && plan ? <Dashboard plan={plan} /> : <SignIn onDone={enter} />}
-      </main>
-      <ShopFooter />
-    </div>
+    <Page narrow>
+      {open && plan ? <Dashboard plan={plan} /> : <SignIn onDone={enter} />}
+    </Page>
   );
 }
 
@@ -52,35 +48,26 @@ function SignIn({ onDone }: { onDone: (phone: string) => void }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (step === 'phone') {
-      const digits = phone.replace(/\D/g, '').slice(-10);
-      if (!/^[6-9]\d{9}$/.test(digits)) { setError('Enter a 10-digit mobile number.'); return; }
-      setPhone(digits); setError(''); setStep('code');
+      if (!isPhone(phone)) { setError('Enter a 10-digit mobile number.'); return; }
+      setPhone(cleanPhone(phone)); setError(''); setStep('code');
     } else if (code.trim() === PREVIEW_CODE) onDone(phone);
     else setError('That code isn’t right. Check it and try again.');
   };
 
   return (
-    <form onSubmit={submit} noValidate className="signin">
-      <h1 className="page__h">{step === 'phone' ? 'Find my plan' : 'Enter the code'}</h1>
-      <p className="page__p">
+    <form onSubmit={submit} noValidate>
+      <h1>{step === 'phone' ? 'Find my plan' : 'Enter the code'}</h1>
+      <p className="lead">
         {step === 'phone' ? 'Use the mobile number you ordered with. We send a code, so there is no password.' : `Sent on WhatsApp to +91 ${phone}.`}
       </p>
       {step === 'phone' ? (
-        <div className="f" key="phone">
-          <label htmlFor="p">Mobile number</label>
-          <input id="p" type="tel" inputMode="tel" autoComplete="tel-national" value={phone}
-            onChange={(e) => { setPhone(e.target.value); setError(''); }} aria-invalid={!!error} aria-describedby="p-err" />
-          <p className="f__err" id="p-err">{error}</p>
-        </div>
+        <Field key="phone" id="p" label="Mobile number" type="tel" autoComplete="tel-national" value={phone} error={error}
+          onChange={(v) => { setPhone(v); setError(''); }} />
       ) : (
-        <div className="f" key="code">
-          <label htmlFor="c">4-digit code</label>
-          <input id="c" className="code" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} autoFocus
-            onChange={(e) => { setCode(e.target.value); setError(''); }} aria-invalid={!!error} aria-describedby="c-err" />
-          <p className="f__err" id="c-err">{error}</p>
-        </div>
+        <Field key="code" id="c" label="4-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={4} autoFocus
+          value={code} error={error} onChange={(v) => { setCode(v); setError(''); }} />
       )}
-      <button type="submit" className="cta cta--full">{step === 'phone' ? 'Send code' : 'Open my plan'}</button>
+      <button type="submit" className="btn btn--full">{step === 'phone' ? 'Send code' : 'Open my plan'}</button>
       {step === 'code' && (
         <button type="button" className="textbtn" onClick={() => { setStep('phone'); setCode(''); setError(''); }}>
           Use a different number
@@ -93,11 +80,11 @@ function SignIn({ onDone }: { onDone: (phone: string) => void }) {
 
 function Dashboard({ plan }: { plan: ActivePlan }) {
   const [all, setAll] = useState(false);
-  const info = planById(plan.planId);
+  const p = proteinById(plan.protein);
   const now = today();
   const cutoff = firstOpenDay();
   const due = deliveries(plan);
-  const left = mealsLeft(plan);
+  const left = bowlsLeft(plan);
   const paused = plan.pausedFrom !== null;
   const save = (p: ActivePlan) => set({ plan: p });
 
@@ -108,44 +95,44 @@ function Dashboard({ plan }: { plan: ActivePlan }) {
   const shown = all ? days : days.slice(0, 6);
   const last = due[due.length - 1];
 
-  const renew = () => { set({ choice: { planId: plan.planId, diet: plan.diet } }); go('/checkout/renew'); };
-
   return (
     <>
-      <h1 className="page__h">
-        {left === 0 ? 'Your plan has finished.' : `${left} ${left === 1 ? 'lunch' : 'lunches'} left`}
+      <h1>
+        {left === 0 ? 'Your plan has finished.' : `${plural(left, 'bowl')} to go`}
       </h1>
-      <p className="page__p">
-        {info.name} plan, {dietName(plan.diet).toLowerCase()}, for {plan.name}.{' '}
-        {left > 0 && (paused ? 'Paused.' : `Last lunch on ${longDay(last)}.`)}
+      <p className="lead">
+        {p.name}, for {plan.name}.{' '}
+        {left > 0 && (paused ? 'Paused.' : `The last one is on ${longDay(last)}.`)}
       </p>
 
       {left > 0 && (
-        <div className={`panel pausebox${paused ? ' is-paused' : ''}`}>
+        <div className={`pausebox${paused ? ' is-paused' : ''}`}>
           <p>
             {paused
-              ? <>No lunches from <strong>{longDay(plan.pausedFrom!)}</strong>. Your remaining meals are kept.</>
-              : <>Going away? Pause and keep your remaining meals.</>}
+              ? <>No bowls from <strong>{longDay(plan.pausedFrom!)}</strong>. The rest are kept for you.</>
+              : <>Going away? Pause, and we keep the rest for you.</>}
           </p>
-          <button type="button" className="cta cta--line" onClick={() => save(paused ? resume(plan) : pause(plan))}>
+          <button type="button" className="btn btn--line" onClick={() => save(paused ? resume(plan) : pause(plan))}>
             {paused ? 'Resume deliveries' : 'Pause plan'}
           </button>
         </div>
       )}
 
       {days.length > 0 && (
-        <section className="cat" aria-labelledby="next-h">
+        <section aria-labelledby="next-h">
           <h2 id="next-h">Coming up</h2>
           <ul className="sched">
             {shown.map(({ d, off }) => {
-              const meal = WEEK[plan.diet][toDate(d).getDay() - 1];
+              const bowl = bowlOn(d);
+              const f = facts(bowl, p);
               const canChange = d >= cutoff;
               return (
                 <li key={d} className={off ? 'is-off' : ''}>
-                  <span className="datechip"><b>{weekday(d)}</b>{dayMonth(d)}</span>
+                  <Round src={bowl.photo} />
+                  <span className="date"><b>{weekday(d)}</b>{dayMonth(d)}</span>
                   <span className="sched__meal">
-                    {off ? 'Skipped, moved to the end' : meal.name}
-                    {!off && <small>{meal.protein} g protein, {meal.kcal} kcal</small>}
+                    {off ? 'Skipped' : bowl.name}
+                    {!off && <small>{f.protein} g protein</small>}
                   </span>
                   {canChange
                     ? (
@@ -164,17 +151,11 @@ function Dashboard({ plan }: { plan: ActivePlan }) {
               {all ? 'Show fewer days' : `Show all ${days.length} days`}
             </button>
           )}
-          <p className="fine">You can skip a day until 9 PM the night before.</p>
+          <p className="fine">Skip until 9 PM the night before. Skipped bowls move to the end of your plan.</p>
         </section>
       )}
 
-      <div className="panel renew">
-        <div>
-          <h2>Renew</h2>
-          <p>{info.meals} more lunches for {rupees(planPrice(info, plan.diet))}.</p>
-        </div>
-        <button type="button" className="cta" onClick={renew}>Renew plan</button>
-      </div>
+      <a className="btn btn--full" href="#/checkout/renew">Renew plan</a>
       <p className="notice">Preview only. Changes stay on this phone.</p>
     </>
   );

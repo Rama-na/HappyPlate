@@ -12,6 +12,8 @@ const NOTIFY_EMAIL = '';
 
 // ── 2. Column order in the sheet ────────────────────────────────────
 // [ Sheet header , key sent by the site ]
+// The form is much shorter now, so many of these stay blank. They are kept in
+// place so an existing sheet's columns don't shift. Add new ones at the end.
 const COLUMNS = [
   ['Timestamp',               'timestamp'],
   ['Full name',               'fullName'],
@@ -29,6 +31,8 @@ const COLUMNS = [
   ['Conversation topics',     'topics'],
   ['Waitlist',                'waitlist'],
   ['Source',                  'source'],
+  ['Evening',                 'dinner'],
+  ['Seats',                   'seats'],
 ];
 
 // ── 3. Handlers ─────────────────────────────────────────────────────
